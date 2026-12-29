@@ -75,12 +75,23 @@ function onPointerOver(event) {
   else if (link !== anchor) showNear(link, event.clientY);
 }
 
+const afterNextFrame = (callback) => requestAnimationFrame(() => requestAnimationFrame(callback));
+
+/** 键盘走到画面外的词时滚到正中。不用 scrollIntoView，因为 Firefox 里它对 SVG 内的元素不起作用 */
+function reveal(link) {
+  const { top, bottom } = link.getBoundingClientRect();
+  if (top < 0 || bottom > innerHeight) scrollBy({ top: (top + bottom - innerHeight) / 2 });
+}
+
 function onFocusIn(event) {
   const link = linkAt(event);
   if (!link || touch || returningFocus || !link.matches(':focus-visible')) return;
-  const { top, bottom } = link.getBoundingClientRect();
-  if (top < 0 || bottom > innerHeight) link.scrollIntoView({ block: 'center' });
-  showNear(link, link.getClientRects()[0].top + LINE_INSET, true);
+  // Firefox 会晚一帧为焦点滚动页面，而且对 SVG 里的词会滚错地方，所以等它滚完再定位
+  afterNextFrame(() => {
+    if (document.activeElement !== link) return;
+    reveal(link);
+    showNear(link, link.getClientRects()[0].top + LINE_INSET, true);
+  });
 }
 
 function onFocusOut(event) {

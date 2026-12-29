@@ -18,15 +18,17 @@ function element(tag, className, children = []) {
   return node;
 }
 
-/** 右、左、下、上，哪边放得下用哪边。原文的句子会跨行，只放上下 */
+/** 右、左、下、上，哪边放得下用哪边；都放不下就贴着画面底边。原文的句子会跨行，只放上下 */
 function findSpot({ rect, beside }, { width, height }, stage) {
   const x = clamp(rect.left, stage.left, stage.right - width);
   const highest = switcherBottom() + MARGIN;
-  const y = clamp(rect.top, highest, Math.max(highest, innerHeight - height - MARGIN));
+  const lowest = Math.max(highest, innerHeight - height - MARGIN);
+  const y = clamp(rect.top, highest, lowest);
   if (beside && rect.right + width <= stage.right) return { x: rect.right, y };
   if (beside && rect.left - width >= stage.left) return { x: rect.left - width, y };
-  if (rect.bottom + height <= innerHeight || rect.top - height < switcherBottom()) return { x, y: rect.bottom };
-  return { x, y: rect.top - height };
+  if (rect.bottom + height <= innerHeight) return { x, y: rect.bottom };
+  if (rect.top - height >= switcherBottom()) return { x, y: rect.top - height };
+  return { x, y: lowest };
 }
 
 export class Card {
