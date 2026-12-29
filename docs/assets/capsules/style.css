@@ -1,0 +1,250 @@
+@font-face{font-family:"RoundHeavy";font-display:swap;src:url("../fonts/RoundHeavy.woff2") format("woff2")}
+/* 胶囊的字、皮肤和间距都用 em 或 --h（胶囊高）表示，字号一变整粒等比例变 */
+body { background: #FFE600; }
+.stage {
+  --ink: #160B33; --sky: #7FD6FF; --lemon: #FFE600; --shade: rgba(22, 11, 51, .2);
+  --fat: "RoundHeavy", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --sys: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  position: relative; min-height: calc(100vh - var(--sw-h)); overflow: hidden;
+  background: var(--lemon); color: var(--ink); font-family: var(--sys); line-height: 1.5;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+.stage * { box-sizing: border-box; }
+.stage :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+/* 上半：天蓝底、标题、按钮、胶囊堆。
+   --base 是排布胶囊用的基准高度，client/pile.js 会读它；屏幕更高时首屏撑满，底下正好露出规则那一行（56px） */
+.hero {
+  --base: 860; --tallest: 1040px;
+  position: relative; overflow: hidden; background: var(--sky); user-select: none; -webkit-user-select: none;
+  min-height: clamp(var(--base) * 1px, calc(100vh - var(--sw-h) - 56px), var(--tallest));
+  isolation: isolate; /* 拿起的胶囊只在堆里压着别人，不会盖到吸顶的切换条上 */
+}
+.head {
+  position: absolute; left: 48px; right: 48px; top: 36px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+h1 { margin: 0; font: 900 116px/1.06 var(--fat); letter-spacing: -.01em; white-space: nowrap; }
+h1 span { display: block; }
+.name { display: flex; align-items: flex-end; gap: 26px; }
+.hint { margin: 0 0 20px -36px; max-width: 6.2em; font: 900 22px/1.35 var(--fat); }
+.draw { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.draw button {
+  position: relative; width: 200px; height: 200px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--lemon); color: var(--ink); font: 900 46px/1.05 var(--fat);
+  box-shadow: inset 0 -12px 0 rgba(22, 11, 51, .16); transition: transform .16s cubic-bezier(.2, .9, .3, 1.4);
+}
+.draw button::before {
+  content: ""; position: absolute; left: 22%; top: 9%; width: 34%; height: 7%;
+  border-radius: 99px; background: #fff; transform: rotate(-14deg);
+}
+.draw button:active { transform: scale(.93); }
+.count { margin: 0; font: 900 20px/1.2 var(--fat); font-variant-numeric: tabular-nums; }
+
+/* 八个主题的配色：左半底色、左半字色、右半底色、右半字色 */
+.t1 { --l: #FF7A1A; --lf: #160B33; --r: #8B2FFF; --rf: #FFFFFF; }
+.t2 { --l: #2340FF; --lf: #FFFFFF; --r: #B4F000; --rf: #160B33; }
+.t3 { --l: #8B2FFF; --lf: #FFFFFF; --r: #FFE600; --rf: #160B33; }
+.t4 { --l: #160B33; --lf: #FFFFFF; --r: #00E0A4; --rf: #160B33; }
+.t5 { --l: #B4F000; --lf: #160B33; --r: #FF2F8E; --rf: #160B33; }
+.t6 { --l: #FFB8DC; --lf: #160B33; --r: #FF3B30; --rf: #160B33; }
+.t7 { --l: #FFE600; --lf: #160B33; --r: #2340FF; --rf: #FFFFFF; }
+.t8 { --l: #FF2F8E; --lf: #160B33; --r: #FFE600; --rf: #160B33; }
+
+/* 胶囊。位置和字号（--fs）由 client/pile.js 写入 */
+/* 排好之前先藏着，否则六十粒全叠在左上角 */
+.pile { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; visibility: hidden; }
+.pile.placed { visibility: visible; }
+.cap {
+  --h: 1.9em;
+  position: absolute; left: 0; top: 0; display: block; border-radius: 99px; white-space: nowrap;
+  color: inherit; font: 900 var(--fs)/1 var(--fat); text-decoration: none;
+  pointer-events: auto; cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; will-change: transform;
+}
+.cap:hover, .cap:focus-visible { z-index: 3; }
+.cap.held { z-index: 4; cursor: grabbing; }
+.pill { display: flex; align-items: center; height: var(--h); transition: transform .16s cubic-bezier(.2, .9, .3, 1.3); }
+@media (hover: hover) { .cap:not(.held):hover .pill { transform: translateY(-.16em) scale(1.05); } }
+.cap:focus-visible .pill { transform: translateY(-.1em) scale(1.04); }
+.half {
+  position: relative; display: flex; align-items: center; justify-content: center; height: var(--h);
+  background: var(--l); color: var(--lf); border-radius: calc(var(--h) / 2) 0 0 calc(var(--h) / 2);
+  box-shadow: inset 0 calc(var(--h) * -.085) 0 var(--shade);
+}
+.half.l { padding: 0 .1em 0 .66em; }
+.half.r {
+  height: calc(var(--h) * .94); padding: 0 .66em 0 .1em;
+  background: var(--r); color: var(--rf); border-radius: 0 calc(var(--h) / 2) calc(var(--h) / 2) 0;
+}
+/* 高光 */
+.half::before {
+  content: ""; position: absolute; top: calc(var(--h) * .1); height: calc(var(--h) * .075);
+  border-radius: 99px; background: rgba(255, 255, 255, .8);
+}
+.half.l::before { left: calc(var(--h) * .36); right: calc(var(--h) * .12); }
+.half.r::before { top: calc(var(--h) * .07); left: calc(var(--h) * .08); right: calc(var(--h) * .36); }
+/* 黄色上的半透明白看不清，换成实白 */
+.t7 .half.l::before, .t3 .half.r::before, .t8 .half.r::before { background: #fff; }
+
+/* 相关出处：右半是半透明凝胶 */
+.rel .half.r {
+  background: color-mix(in srgb, color-mix(in srgb, var(--r) 50%, #fff) 66%, transparent); color: var(--ink);
+  box-shadow: inset 0 0 0 calc(var(--h) * .065) var(--r);
+}
+.rel .half.r::before { top: calc(var(--h) * .14); }
+
+/* 未证实：空胶囊 */
+.void .half { border: 2px dashed var(--ink); background: rgba(255, 255, 255, .22); color: var(--ink); box-shadow: none; }
+.void .half.l { border-right: 0; padding-right: 0; }
+.void .half.r { height: var(--h); border-left: 0; padding-left: .08em; }
+.void .half::before { display: none; }
+.void .tag { position: absolute; right: .75em; top: 50%; transform: translateY(-50%); color: var(--ink); font: 900 12px/1 var(--fat); }
+.cap.void .half.r { padding-right: calc(.95em + 38px); }
+
+/* 拆过：两半没合严，露出里面的纸 */
+.opened .pill { position: relative; }
+.opened .pill::before { content: ""; position: absolute; inset: 24% 30%; background: #fff; }
+.opened .half.l { margin-right: .32em; padding-left: .5em; }
+.opened .half.r { padding-right: .5em; }
+.opened.void .half.r { padding-right: calc(.79em + 38px); }
+/* 正拆着：原位空出来，由弹层里放大的那粒代替 */
+.gone { opacity: 0; }
+
+/* 规则一行 */
+.rule {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; min-height: 56px; margin: 0; padding: 14px 48px;
+  font: 900 18px/1.4 var(--fat);
+}
+.rule p { margin: 0; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
+.key li { display: flex; align-items: center; gap: 8px; }
+.key .pill { --h: 20px; font-size: 10px; }
+.key .half { width: 18px; padding: 0 !important; }
+
+/* 原文 */
+.sheet { margin: 34px 48px 64px; padding: 44px 48px 52px; background: #fff; }
+.stage .sheet:focus-visible { outline: 0; }
+.sheet h2 { margin: 0 0 24px; font: 900 64px/1 var(--fat); }
+.full-text {
+  margin: 0; font-size: 17px; line-height: 2; text-align: justify; overflow-wrap: anywhere;
+  columns: 3; column-gap: 56px; column-rule: 2px dashed rgba(22, 11, 51, .28);
+}
+.lead { font-weight: 700; }
+.q { color: inherit; text-decoration: none; -webkit-touch-callout: none; }
+.q .w { font-weight: 700; }
+.q .wl { padding-bottom: .2em; background: linear-gradient(var(--l), var(--l)) 0 100% / 100% .22em no-repeat; }
+.q .wr { padding-bottom: .2em; background: linear-gradient(var(--r), var(--r)) 0 100% / 100% .22em no-repeat; }
+.q:hover, .q:focus-visible, .q.on { background: var(--ink); color: #fff; }
+.stage .q:focus-visible { outline-offset: 0; }
+
+/* 提示卡。平时不接指针，触屏点出来的（.tap）才有按钮可点 */
+.tip {
+  position: absolute; z-index: 30; left: 0; top: 0; width: max-content; max-width: min(400px, calc(100% - 24px));
+  padding: 14px 18px 15px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.5;
+  pointer-events: none;
+}
+.tip[hidden] { display: none; }
+.tip b { display: block; margin-bottom: 8px; font: 900 19px/1.42 var(--fat); }
+.tip span { display: block; overflow-wrap: anywhere; }
+.tip .st { color: var(--lemon); font-weight: 700; }
+.tip a {
+  display: none; margin-top: 10px; padding: 10px 0; border-radius: 99px; background: var(--lemon); color: var(--ink);
+  font: 900 17px/1.2 var(--fat); text-align: center; text-decoration: none;
+}
+.tip.tap { pointer-events: auto; }
+.tip.tap a { display: block; }
+
+/* 拆开：盖满整屏，连切换条一起盖住 */
+.dlg {
+  position: fixed; z-index: 40; left: 0; top: 0; width: 100%; height: 100vh; height: 100dvh;
+  overflow: hidden; outline: 0 !important; touch-action: pinch-zoom;
+}
+.dlg[hidden] { display: none; }
+.veil { position: absolute; inset: 0; background: var(--sky); opacity: 0; }
+.note { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 36px 72px 34px; background: #fff; }
+.note .say { margin: 0; font: 900 37px/1.42 var(--fat); text-wrap: balance; }
+.note.tight .say { font-size: 29px; }
+.say .wl, .say .wr { padding: .02em 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.say .wl { padding-left: .18em; background: var(--l); color: var(--lf); border-radius: .4em 0 0 .4em; }
+.say .wr { padding-right: .18em; background: var(--r); color: var(--rf); border-radius: 0 .4em .4em 0; }
+.note dl {
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 18px; margin: 20px 0 22px; padding-top: 18px;
+  border-top: 2px dashed rgba(22, 11, 51, .35); font-size: 15px; line-height: 1.5;
+}
+.note dt { color: #5A5270; }
+.note dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.acts { display: flex; gap: 12px; }
+.acts a, .acts button, .shut {
+  padding: 14px 26px; border: 0; border-radius: 99px; cursor: pointer;
+  font: 900 19px/1.2 var(--fat); text-align: center; text-decoration: none;
+}
+.acts a { background: var(--ink); color: #fff; }
+.acts button { background: var(--lemon); color: var(--ink); }
+.shut { position: absolute; z-index: 3; right: 24px; top: 24px; padding: 12px 24px; background: #fff; color: var(--ink); }
+
+/* 放大的那粒。尺寸和位置由 client/opener-view.js 写入；.up 是窄屏上竖起来的样子，光从上方来，高光和阴影要换边 */
+.big {
+  position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+  font: 900 20px/1 var(--fat); will-change: transform;
+}
+.big .half { position: absolute; white-space: nowrap; }
+.big .half.l { padding: 0 .06em 0 .5em; }
+.big .half.r { padding: 0 .5em 0 .06em; }
+.big.void .half.l { padding-right: calc(var(--h) * .12); }
+.big.void .half.r { padding-left: calc(var(--h) * .12); }
+.big .half b { display: block; font: inherit; }
+.big.up .half { box-shadow: inset 0 calc(var(--h) * .075) 0 var(--shade); }
+.big.up.rel .half.r { box-shadow: inset 0 0 0 calc(var(--h) * .065) var(--r); }
+.big.up.void .half { box-shadow: none; }
+.big.up .half::before { top: auto; bottom: calc(var(--h) * .12); height: calc(var(--h) * .045); }
+.big.up .half.l::before { left: 52%; right: 14%; }
+.big.up .half.r::before { left: 14%; right: 52%; }
+.bead { position: absolute; z-index: 1; width: 16px; height: 16px; border-radius: 50%; pointer-events: none; }
+
+@media (max-width: 1180px) {
+  h1 { font-size: min(92px, 9.3vw); }
+  .draw button { width: 176px; height: 176px; font-size: 40px; }
+  .full-text { columns: 2; }
+}
+@media (max-width: 899px) {
+  .hero { --base: 900; }
+  .head { left: 28px; right: 28px; top: 28px; }
+  /* 728px 以下按比例缩，标题和按钮才放得进同一行 */
+  h1 { font-size: min(69px, 9.48vw); }
+  .draw button { width: min(150px, 20.61vw); height: min(150px, 20.61vw); font-size: min(36px, 4.95vw); }
+  .name { display: block; }
+  .hint { max-width: none; margin: 10px 0 0; font-size: 20px; }
+  .rule { padding: 14px 28px; }
+  .sheet { margin: 22px 28px 40px; padding: 34px 36px 40px; }
+  .full-text { columns: 1; font-size: 18px; }
+  .note { padding: 66px 40px 64px; }
+  .note .say { font-size: 34px; }
+  .note.tight .say { font-size: 28px; }
+  .shut { right: 16px; top: 16px; }
+}
+@media (max-width: 560px) {
+  .hero { --base: 840; --tallest: 900px; }
+  .cap { --h: 1.72em; }
+  .head { left: 16px; right: 16px; top: 18px; container-type: inline-size; }
+  h1 { font-size: min(39px, 10.9cqi); line-height: 1.12; }
+  .hint { margin-top: 9px; font-size: 15px; }
+  .draw { gap: 7px; margin-right: -4px; }
+  .draw button {
+    width: clamp(68px, 24.5cqi, 88px); height: clamp(68px, 24.5cqi, 88px); font-size: min(24px, 6.7cqi);
+    box-shadow: inset 0 -6px 0 rgba(22, 11, 51, .16);
+  }
+  .count { font-size: 15px; }
+  .rule { padding: 12px 16px; font-size: 16px; }
+  .key { gap: 6px 16px; }
+  .sheet { margin: 14px 0 0; padding: 32px 20px 44px; }
+  .sheet h2 { margin-bottom: 16px; font-size: 48px; }
+  .full-text { font-size: 17px; line-height: 2; text-align: left; }
+  .note { padding: 60px 24px; }
+  .note .say { font-size: 25px; }
+  .note dl { gap: 4px 12px; margin: 14px 0 16px; padding-top: 14px; font-size: 14px; }
+  .note.tight .say { font-size: 21px; }
+  .note.tight dl { margin: 10px 0 12px; padding-top: 10px; font-size: 13px; line-height: 1.4; }
+  .acts { gap: 8px; }
+  .acts a, .acts button { flex: 1; padding: 14px 8px; font-size: 17px; }
+  .shut { right: 12px; top: 12px; padding: 12px 18px; font-size: 16px; }
+}

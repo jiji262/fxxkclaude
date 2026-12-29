@@ -1,0 +1,71 @@
+/* 当前标签和页面同色、底边打通，像翻开的那一页；另外两个用墨线封住底边。
+   层级高过各页的出处卡片，标签随时点得到；低于胶囊页盖满整屏的弹层（40） */
+:root { --sw-h: 56px; --sw-line: 4px; --sw-ink: #160B33; }
+html { scroll-padding-top: calc(var(--sw-h) + 8px); }
+body { margin: 0; }
+
+.sw, .sw * { box-sizing: border-box; }
+.sw {
+  position: sticky; top: 0; z-index: 35;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: var(--sw-h);
+  font: 600 15px/1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  transition: transform .2s ease-out;
+}
+.sw.sw-away { transform: translateY(-100%); }
+
+.sw-tab {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 12px;
+  min-width: 0; overflow: hidden; color: var(--sw-ink); text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.sw-tab + .sw-tab { border-left: var(--sw-line) solid var(--sw-ink); }
+.sw-tab::after {
+  content: ""; position: absolute; inset: auto 0 0; height: var(--sw-line); background: var(--sw-ink);
+  transform-origin: right; transition: transform .2s ease-out;
+}
+.sw-tab[aria-current]::after { display: none; }
+@media (hover: hover) { .sw-tab:hover::after { transform: scaleX(0); } }
+.sw-tab:focus-visible { outline: 3px solid var(--sw-ink); outline-offset: -8px; box-shadow: inset 0 0 0 8px #fff; }
+
+.sw-art { display: block; flex: none; }
+.sw-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sw-hint { white-space: nowrap; }
+.sw-ink { fill: var(--sw-ink); }
+
+.sw-mark { background: #FFE600; }
+.sw-mark .sw-art { height: 44px; }
+.sw-pane { fill: #7A1FF0; }
+.sw-lit { fill: #FFE600; }
+
+.sw-capsules { background: #7FD6FF; }
+.sw-capsules .sw-art { height: 46px; }
+.sw-left { fill: #FF2F8E; }
+.sw-right { fill: #FFE600; }
+.sw-shine { fill: none; stroke: #fff; stroke-width: 110; stroke-linecap: round; }
+
+.sw-wall { gap: 0; background: #fff; }
+.sw-wall .sw-hint { flex: 1.35; text-align: center; }
+.sw-tile { flex: 1; align-self: stretch; display: grid; place-items: center; }
+.sw-tile .sw-art { height: 34px; }
+.sw-tile:nth-of-type(1) { background: #E60067; fill: #FFE600; }
+.sw-tile:nth-of-type(2) { background: #FFE600; fill: #E60067; }
+.sw-tile:nth-of-type(3) { background: #1F38F2; fill: #FF9A24; }
+.sw-wall[aria-current], .sw-wall[aria-current] .sw-tile { background: #1FC0FF; fill: var(--sw-ink); }
+.sw-wall[aria-current] .sw-tile, .sw-wall[aria-current] .sw-hint { flex: none; }
+.sw-wall[aria-current] .sw-hint { margin-left: 12px; }
+
+.skip {
+  position: absolute; left: 0; top: 0; z-index: 36; padding: 14px 20px; background: var(--sw-ink, #160B33); color: #FFE600;
+  font: 600 16px/1.2 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; text-decoration: none; transform: translateY(-110%);
+}
+.skip:focus { transform: none; }
+
+@media (max-width: 719px) {
+  :root { --sw-h: 48px; }
+  .sw-hint { display: none; }
+  .sw-mark .sw-art { height: 36px; }
+  .sw-capsules .sw-art { height: 38px; }
+  .sw-tile .sw-art { height: 27px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw, .sw-tab::after { transition: none; }
+}

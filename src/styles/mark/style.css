@@ -1,0 +1,134 @@
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; background: var(--lemon); }
+
+.stage {
+  position: relative; overflow-x: clip; background: var(--lemon); color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+.vh1 {
+  position: absolute; width: 1px; height: 1px; margin: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* 屏幕够高时，词墙放大到和下面的主题栏一起刚好铺满首屏。62px 留给主题栏，1.718 是宽版画布的宽高比 */
+.wall, .bar { max-width: max(1440px, calc((100vh - var(--sw-h) - 62px) * 1.718)); margin: 0 auto; }
+/* 词墙由脚本画，画好之前先占住位置，免得下面的内容往下跳 */
+.wall { position: relative; aspect-ratio: var(--ratio-wide); }
+.wall svg {
+  display: block; width: 100%; height: auto;
+  font-family: HuangYou; font-size: 100px; font-kerning: none; font-variant-ligatures: none; white-space: pre;
+}
+
+/* 同一份词画两遍，墙上一遍、问号里一遍。颜色全走变量，换个容器就换一套 */
+.w { fill: var(--c); }
+.head { fill: var(--h); }
+.hol { fill: var(--bg); stroke: var(--c); paint-order: stroke; stroke-linejoin: round; }
+.thin { paint-order: normal; fill: color-mix(in srgb, var(--c) 26%, var(--bg)); }
+.thin.off { fill: var(--c); }
+.maybe:not(.off) { --c: var(--mute); }
+.lift .maybe { --c: var(--lemon); }
+.tag rect { fill: var(--h); }
+.tag text { fill: var(--bg); }
+.w.off { --c: var(--gh); --h: var(--gh); }
+
+.up, .lift { pointer-events: none; }
+.hit { outline: none; cursor: pointer; }
+.hit rect { fill: transparent; }
+.hit:focus-visible rect { stroke: var(--ink); stroke-width: 3px; }
+
+/* 指到的那个词，反色重画一遍盖在最上面 */
+.lift { --c: var(--lemon); --h: var(--lemon); --bg: var(--ink); }
+.lift .cell { fill: var(--ink); }
+.lift.key .cell { stroke: var(--lemon); stroke-width: 3px; outline: 3px solid var(--ink); }
+
+/* 主题栏 */
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 28px;
+  padding: 4px 18px 10px; background: var(--lemon);
+}
+.rule { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.topics { display: flex; }
+.bar button {
+  height: 44px; padding: 0 11px; border: 0; border-radius: 0; background: none; color: var(--c);
+  font: 21px/1 HuangYou; letter-spacing: .02em; white-space: nowrap; cursor: pointer;
+}
+@media (hover: hover) { .bar button:hover { background: var(--c); color: var(--lemon); } }
+.bar button[aria-pressed=true] { background: var(--ink); color: var(--lemon); }
+.bar button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+/* 原文 */
+.txt {
+  max-width: 1180px; margin: 0 auto; padding: 88px 40px 140px; outline: none;
+  font-size: 28px; font-weight: 500; line-height: 1.95; text-align: justify;
+}
+.q {
+  padding: .14em 0; outline: none; color: inherit; text-decoration: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.q:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.q b { color: var(--c); font-family: HuangYou; font-size: 1.24em; font-weight: 400; line-height: 1; letter-spacing: .01em; }
+.q.on { background: var(--ink); color: #fff; }
+.q.on b { color: var(--lemon); }
+
+/* 出处卡片：鼠标和键盘下贴着词，触屏下是底部弹层（.sheet） */
+.card {
+  position: absolute; z-index: 5; width: 372px; padding: 22px 24px 20px;
+  background: var(--ink); color: #fff; pointer-events: none;
+}
+.card[hidden] { display: none; }
+.card p { margin: 0; }
+.say { font-size: 23px; font-weight: 600; line-height: 1.5; }
+.say b { color: var(--lemon); font-family: HuangYou; font-size: 1.22em; font-weight: 400; line-height: 1; white-space: nowrap; }
+.card .st { margin-top: 18px; color: var(--lemon); font-size: 15px; font-weight: 600; }
+.card .ti { margin-top: 4px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.card .pu, .card .da { margin-top: 4px; color: #D5CCF0; font-size: 14px; line-height: 1.5; }
+.card .go { margin-top: 14px; color: var(--lemon); font-size: 14px; }
+.card .btns { display: none; }
+
+.card.sheet {
+  position: fixed; inset: auto 0 0; width: auto; padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  pointer-events: auto; animation: rise .22s cubic-bezier(.2, .8, .2, 1);
+}
+.sheet .go { display: none; }
+.card.sheet .btns { display: flex; gap: 12px; margin-top: 20px; }
+.btns a, .btns button {
+  flex: 1; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 0;
+  font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.btns a { flex: 2; background: var(--lemon); color: var(--ink); }
+.btns button { background: #3A2A6B; color: #fff; }
+.btns :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@keyframes rise { from { transform: translateY(100%); } }
+
+/* 断点 1080 和 600 与 client/wall.js 换版面的宽度一致 */
+@media (max-width: 1279px) {
+  .bar { flex-direction: column; align-items: stretch; gap: 0; padding: 2px 10px 12px; }
+  .bar .rule { order: 2; padding-top: 4px; font-size: 16px; text-align: center; }
+  .topics { justify-content: space-between; }
+  .bar button { padding: 0 6px; }
+}
+@media (max-width: 1080px) {
+  .wall { aspect-ratio: var(--ratio-mid); }
+  .bar button { padding: 0 4px; font-size: 19px; }
+  .txt { padding: 64px 28px 110px; font-size: 25px; }
+  .card { width: 330px; }
+}
+@media (max-width: 719px) {
+  .bar { padding: 4px 6px 14px; }
+  .topics { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .bar button { height: 48px; padding: 0; font-size: 20px; }
+}
+@media (max-width: 600px) {
+  .wall { aspect-ratio: var(--ratio-phone); }
+  .bar.on { position: sticky; bottom: 0; z-index: 3; padding-bottom: 4px; }
+  .bar .rule { padding-top: 8px; font-size: 15px; }
+  .bar.on .rule { display: none; }
+  .txt { padding: 52px 18px 90px; font-size: 20px; line-height: 2; }
+  .say { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .card.sheet { animation: none; } }
+
+/* 卡片贴着原文出现时，句子就在眼前，不再重复 */
+.card.brief .say { display: none; }
+.card.brief .st { margin-top: 0; }

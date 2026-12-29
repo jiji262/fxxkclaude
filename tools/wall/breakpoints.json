@@ -1,0 +1,32 @@
+[
+  {
+    "name": "xl", "minWidth": 1680, "designWidth": 1920, "columns": 120,
+    "padX": 18, "padY": 16, "footSize": 13, "leadScale": 1, "textSizes": [16, 17, 18, 20, 22],
+    "spineColumns": 4, "minBlockWidth": 178, "maxSmallShare": 0.75, "maxRowHeight": 1100, "breakBefore": [],
+    "wordSizeTargets": [0.09, 0.12, 0.16, 0.25, 0.39]
+  },
+  {
+    "name": "l", "minWidth": 1240, "designWidth": 1440, "columns": 120,
+    "padX": 16, "padY": 14, "footSize": 12.5, "leadScale": 1, "textSizes": [15, 16, 16, 17, 20],
+    "spineColumns": 4, "minBlockWidth": 168, "maxSmallShare": 0.75, "maxRowHeight": 860, "breakBefore": [],
+    "wordSizeTargets": [0.095, 0.127, 0.17, 0.26, 0.4]
+  },
+  {
+    "name": "m", "minWidth": 900, "designWidth": 1100, "columns": 120,
+    "padX": 14, "padY": 13, "footSize": 12.5, "leadScale": 1, "textSizes": [15, 15, 16, 17, 18],
+    "spineColumns": 5, "minBlockWidth": 164, "maxSmallShare": 0.75, "maxRowHeight": 760, "breakBefore": [],
+    "wordSizeTargets": [0.12, 0.15, 0.195, 0.29, 0.44]
+  },
+  {
+    "name": "s", "minWidth": 560, "designWidth": 728, "columns": 120,
+    "padX": 12, "padY": 11, "footSize": 12, "leadScale": 1, "textSizes": [15, 15, 15, 16, 17],
+    "spineColumns": 7, "minBlockWidth": 158, "maxSmallShare": 0.75, "maxRowHeight": 700, "breakBefore": [3, 8],
+    "wordSizeTargets": [0.16, 0.195, 0.25, 0.36, 0.6]
+  },
+  {
+    "name": "xs", "minWidth": 0, "designWidth": 390, "columns": 60,
+    "padX": 11, "padY": 11, "footSize": 12, "leadScale": 0.74, "textSizes": [15, 15, 15, 16, 17],
+    "spineColumns": 6, "minBlockWidth": 163, "maxSmallShare": 1, "maxRowHeight": 560, "breakBefore": [],
+    "wordSizeTargets": [0.31, 0.36, 0.45, 0.6, 0.95]
+  }
+]

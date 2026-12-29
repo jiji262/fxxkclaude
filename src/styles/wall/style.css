@@ -1,0 +1,144 @@
+/* 撞色墙的静态样式。网格位置、词的字号和配色由 layout-css.mjs 按五档宽度生成，接在本文件后面。
+   每块用到的颜色：--ground 底色，--word 词色，--text 小字，--swapped-text 底色和词色对调后的小字 */
+* { box-sizing: border-box; }
+body { background: var(--ink); -webkit-text-size-adjust: 100%; }
+.stage {
+  position: relative; overflow: hidden; background: var(--ink); color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+/* 标题：撑满一行，窄屏拆成两行各自撑满 */
+.top { container-type: inline-size; padding: 8px var(--pad-x) 6px; background: var(--title-ground); }
+h1 { margin: 0; font: 400 calc(100cqi / var(--title-em))/1.16 SongBlack, "Songti SC", serif; white-space: nowrap; }
+.title-bottom { display: inline-block; padding-bottom: .13em; }
+
+.wall { display: grid; margin: 0; padding: 0; list-style: none; }
+.wall:focus { outline: 0; }
+
+/* 色块 */
+.block {
+  position: relative; container-type: inline-size; display: flex; flex-direction: column;
+  min-width: 0; padding: var(--pad-y) var(--pad-x); background: var(--ground); color: var(--text);
+  font: 600 var(--text-size)/1.42 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+.q {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+  color: inherit; text-decoration: none; text-wrap: balance; overflow-wrap: anywhere; line-break: strict;
+}
+.q:focus { outline: 0; }
+/* 整块都能点 */
+.q::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+
+/* 大字。每段的字号是块宽除以这一行的字宽，换行靠段后的换行符 */
+.word { display: block; margin: 6px 0 8px; font: 400 0/0 SongBlack, "Songti SC", serif; white-space: nowrap; color: var(--word); }
+.word span { position: relative; }
+.word span::after { white-space: pre; }
+.seg1 { top: var(--shift1); margin-left: var(--indent1, 0); font-size: calc(100cqi / var(--em1)); line-height: var(--height1); }
+.seg2 { top: var(--shift2); margin-left: var(--indent2, 0); font-size: calc(100cqi / var(--em2)); line-height: var(--height2); }
+.seg3 { top: var(--shift3); margin-left: var(--indent3, 0); font-size: calc(100cqi / var(--em3)); line-height: var(--height3); }
+.seg1::after { content: var(--break1, none); }
+.seg2::after { content: var(--break2, none); }
+
+/* 不是原出处的，词只描边；未证实的再铺斜纹 */
+.related .word, .unverified .word { color: var(--ground); -webkit-text-stroke-color: var(--word); }
+.related .word span, .unverified .word span { -webkit-text-stroke-width: clamp(5px, .05em, 14px); paint-order: stroke fill; }
+.unverified {
+  background: repeating-linear-gradient(135deg, var(--ground) 0 11px, color-mix(in srgb, var(--ground) 84%, var(--word)) 11px 22px);
+}
+
+/* 状态行 */
+.foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 10px 0 0;
+  font-size: var(--foot-size); line-height: 18px; font-weight: 500;
+}
+.tag { flex: none; padding: 0 5px; font-weight: 600; }
+.publisher { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.foot time { flex: none; font-variant-numeric: tabular-nums; }
+.direct .tag { background: var(--text); color: var(--ground); }
+.related .tag { box-shadow: inset 0 0 0 1.5px var(--text); }
+.unverified .tag { padding: 0 8px; background: var(--text); color: var(--ground); font-size: 15px; line-height: 24px; }
+@container (max-width: 300px) {
+  .publisher { flex: 1 0 100%; order: -1; }
+}
+
+/* 引语块 */
+.lead {
+  container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between;
+  padding: var(--pad-y) var(--pad-x); background: var(--lead-ground); color: var(--ink);
+}
+.say {
+  margin: 0; white-space: pre;
+  font: 400 calc(100cqi * var(--lead-scale) / var(--lead-em))/1.08 SongBlack, "Songti SC", serif;
+}
+.guide { margin: 10px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.guide span { display: block; text-wrap: balance; }
+.guide .for-touch { display: none; }
+@media (hover: none) {
+  .guide .for-mouse { display: none; }
+  .guide .for-touch { display: block; }
+}
+
+/* 书脊：每个主题开头的竖条 */
+.spine {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 8px; padding: var(--pad-y) 0; background: var(--ink);
+}
+.spine h2 {
+  margin: 0; font: 400 23px/1 SongBlack, "Songti SC", serif;
+  writing-mode: vertical-rl; letter-spacing: .08em; white-space: nowrap;
+}
+.spine p { margin: 0; color: #fff; font-size: 13px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+
+/* 指上去、点开或键盘走到时，底色和词色对调。
+   悬停单独写一遍，因为触屏点过之后 :hover 会一直留着，只能在有鼠标时生效 */
+.block, .tag, .word { transition: background-color .12s linear, color .12s linear, -webkit-text-stroke-color .12s linear; }
+.block:is(.on, :has(.q:focus-visible)) { background: var(--word); color: var(--swapped-text); }
+.block:is(.on, :has(.q:focus-visible)) .word { color: var(--ground); }
+.block:not(.direct):is(.on, :has(.q:focus-visible)) .word { color: var(--word); -webkit-text-stroke-color: var(--ground); }
+.block:is(.on, :has(.q:focus-visible)) .tag { background: var(--swapped-text); color: var(--word); }
+.block.related:is(.on, :has(.q:focus-visible)) .tag {
+  background: none; color: var(--swapped-text); box-shadow: inset 0 0 0 1.5px var(--swapped-text);
+}
+.block:has(.q:focus-visible) { outline: 4px solid var(--swapped-text); outline-offset: -4px; }
+@media (hover: hover) {
+  .block:hover { background: var(--word); color: var(--swapped-text); }
+  .block:hover .word { color: var(--ground); }
+  .block:not(.direct):hover .word { color: var(--word); -webkit-text-stroke-color: var(--ground); }
+  .block:hover .tag { background: var(--swapped-text); color: var(--word); }
+  .block.related:hover .tag { background: none; color: var(--swapped-text); box-shadow: inset 0 0 0 1.5px var(--swapped-text); }
+}
+
+/* 出处浮层：鼠标和键盘只看不点；触屏点开的（.tapped）带按钮 */
+.source {
+  position: absolute; z-index: 5; padding: 14px 16px 16px; background: var(--ink); color: #fff;
+  font-size: 14px; line-height: 1.5; pointer-events: none;
+}
+.source[hidden] { display: none; }
+.source p { margin: 0; overflow-wrap: anywhere; }
+.source .source-status { color: #FFE600; font-weight: 600; }
+.source .source-title { margin: 2px 0 6px; font-size: 17px; line-height: 1.4; font-weight: 600; }
+.source .source-tip { margin-top: 8px; font-weight: 600; }
+.source-actions { display: none; gap: 8px; margin-top: 14px; }
+.source-actions > * {
+  flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 12px;
+  border: 0; border-radius: 0; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.source-actions a { background: #FFE600; }
+.source-actions button { background: #fff; }
+.source-actions :focus-visible { outline: 3px solid #1FC0FF; outline-offset: 2px; }
+.source.tapped { pointer-events: auto; }
+.source.tapped .source-actions { display: flex; }
+.source.tapped .source-tip { display: none; }
+
+@media (max-width: 899.98px) {
+  h1 { font-size: 0; line-height: 0; }
+  h1 span { display: block; }
+  .title-top { font-size: calc(100cqi / var(--title-top-em)); line-height: 1; }
+  .title-bottom { font-size: calc(100cqi / var(--title-bottom-em)); line-height: 1.12; }
+  .spine h2 { font-size: 20px; }
+  .spine p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .block, .tag, .word { transition: none; }
+}

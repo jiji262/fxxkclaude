@@ -1,0 +1,4 @@
+# Python 3.10 以上
+numpy>=2.0
+fonttools>=4.50
+brotli>=1.1
